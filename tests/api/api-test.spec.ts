@@ -1,6 +1,6 @@
 import { test, expect, request } from '@playwright/test';
 import { faker } from '@faker-js/faker';
-import * as fs from 'node:fs';
+import * as fs from 'fs';
 
 const email: string = faker.internet.email();
 const password: string = "Heyat@9099";
@@ -46,8 +46,8 @@ test.describe.serial('API Tests', () => {
       })
     console.log('Login status:', response.status())
     const token = (await response.json()).access_token;
-    fs.writeFileSync('./data/auth-token.json', JSON.stringify({ token },null,4));
+    fs.writeFileSync('./data/auth-token.json', JSON.stringify({ 'token': `${ token }` }));
 
-  });
 
+  })
 })

@@ -22,7 +22,7 @@ export default defineConfig({
     },
     {
       name: 'ui-tests',
-      testDir: './tests/ui/*',
+      testDir: './tests/ui',
     }
 
 
