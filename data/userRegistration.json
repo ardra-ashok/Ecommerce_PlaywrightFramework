@@ -1,0 +1,15 @@
+{
+  "first_name": "Maya",
+  "last_name": "Varghese",
+  "dob": "2000-02-05",
+  "phone": "04789622555",
+  "email": "piyatest@test1.com",
+  "password": "Test1ing22@",
+  "address": {
+    "street": "Dale Glen",
+    "city": "Luciusburgh",
+    "state": "Oregon",
+    "country": "AR",
+    "postal_code": "741"
+  }
+}

@@ -1,41 +1,36 @@
 import { test, expect } from '@playwright/test'
 
-test.describe.serial.only('Purchase a product', () => {
+test.describe.serial('Purchase a product', () => {
 
- test.only('Add items to cart', async ({ page }) => {
+ test('Add items to cart', async ({ page }) => {
   await page.goto('https://practicesoftwaretesting.com/')
   await page.locator('[data-test="nav-sign-in"]').click()
   await page.locator('[data-test="email"]').fill('admin@practicesoftwaretesting.com')
   await page.locator('[data-test="password"]').click()
   await page.locator('[data-test="password"]').fill('welcome01')
   await page.locator('[data-test="login-submit"]').click()
-  await page.waitForURL('https://practicesoftwaretesting.com/admin/dashboard')
+  await expect(page).toHaveURL(/\/admin\/dashboard$/)
 
-  const access_token = await page.evaluate(() => {
-    return localStorage.getItem('auth-token')
-  })
   await page.locator('[data-test="nav-home"]').click()
   await page.locator('[data-test="search-query"]').fill('hammer')
-  const itemToSelect = await page.locator('//h5[contains(text(), "Claw Hammer with Shock Reduction Grip")]').textContent()
-  expect(itemToSelect).toContain('Hammer');
-  await page.locator('//h5[contains(text(), "Claw Hammer with Shock Reduction Grip")]/parent::div/parent::a').click();
- 
-  const productName = await page.locator('[data-test="product-name"]').textContent();
-  expect(productName).toBe(itemToSelect);
-  await page.locator('[data-test="add-to-cart"]').click();
-  const alertText = await page.getByRole('alert', { name: 'Product added to shopping' }).textContent();
-  await page.getByRole('alert').waitFor({ state: 'hidden' })
-  expect(alertText.trim()).toEqual('Product added to shopping cart.');
+  const itemToSelect = page.getByRole('heading', { name: 'Claw Hammer with Shock Reduction Grip' })
+  await expect(itemToSelect).toBeVisible()
+  const itemName = await itemToSelect.innerText()
+  expect(itemName).toContain('Hammer')
+  await itemToSelect.locator('xpath=../..').click()
 
+  const productName = page.locator('[data-test="product-name"]')
+  await expect(productName).toBeVisible()
+  const selectedProductName = await productName.innerText()
+  expect(selectedProductName).toBe(itemName)
+  await page.locator('[data-test="add-to-cart"]').click()
+  await expect(page.getByRole('alert')).toHaveText('Product added to shopping cart.')
 
-  await page.evaluate((token) => {
-    localStorage.setItem('auth-token', token)
-  }, access_token)
   await page.locator('[data-test="nav-cart"]').click()
-  const cartProductName = await page.locator('[data-test="product-title"]').textContent();
-  expect(cartProductName.trim()).toBe(productName.trim());
+  const cartProductName = page.locator('[data-test="product-title"]')
+  await expect(cartProductName).toHaveText(selectedProductName)
   await page.locator('[data-test="proceed-1"]').click();
-  await page.locator('p:has-text("you are already logged in. You can proceed to checkout.")').isVisible()
+  await expect(page.locator('p:has-text("you are already logged in. You can proceed to checkout.")')).toBeVisible()
   await page.locator('[data-test="proceed-2"]').click()
   const country = page.locator('[data-test="country"]')
   await expect(page.getByRole('heading', { name: 'Billing Address' })).toBeVisible()
@@ -54,22 +49,17 @@ test.describe.serial.only('Purchase a product', () => {
   await expect(page.getByRole('heading')).toContainText('Payment')
   await page.locator('[data-test="payment-method"]').selectOption('credit-card')
 
-  await page.locator('[data-test="payment-method"]').selectOption('credit-card')
   await page.locator('[data-test="credit_card_number"]').fill('1414-1414-1414-1512')
   await page.locator('[data-test="expiration_date"]').fill('01/2029')
   await page.locator('[data-test="cvv"]').fill('852')
   await page.locator('[data-test="card_holder_name"]').fill('Test name')
-  const finishButton = page.locator('[data-test="finish"]')
-  await finishButton.click()
+  await page.locator('[data-test="finish"]').click()
   await expect(page.locator('[data-test="payment-success-message"]')).toContainText('Payment was successful')
-  await finishButton.click()
 
   await expect(page.locator('#order-confirmation')).toContainText('Thanks for your order!')
 
-  const confirmationText = await page.locator('#order-confirmation').textContent();
-  const orderId: string = confirmationText.match(/INV-\d+/)?.[0];
-
-  console.log(orderId)
+  const confirmationText = await page.locator('#order-confirmation').innerText()
+  expect(confirmationText).toMatch(/INV-\d+/)
 
  })
 
